@@ -511,6 +511,31 @@
     .catalog-table tbody td:nth-child(2){overflow-wrap:anywhere}
   }
 
+  /* ============ UTV CON PRECIO DE REFERENCIA ============ */
+  .utv-block{margin-bottom:48px}
+  .utv-block h2{font-size:clamp(1.7rem, 4vw, 2.3rem); margin-bottom:20px}
+  .utv-grid{display:grid; gap:14px; grid-template-columns:1fr}
+  .utv-card{display:grid; grid-template-columns:42% 1fr; background:var(--surface); border:1px solid var(--line); border-radius:4px; overflow:hidden}
+  .utv-card img{width:100%; height:100%; object-fit:contain; background:#fff}
+  .utv-card .body{display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:14px}
+  .utv-card p{line-height:1.35; margin:0}
+  .utv-marca, .utv-version{font-size:.84rem}
+  .utv-card h3{font-size:1.5rem; font-weight:800; color:var(--ink); margin:4px 0}
+  .utv-card h3 span{text-transform:none}
+  .utv-card .utv-precio{font-size:.88rem; margin:10px 0 12px}
+  .utv-precio b{font-family:'Big Shoulders Display', 'Arial Narrow', sans-serif; font-size:1.65rem; font-weight:800; line-height:1; color:var(--teal-strong); margin-left:4px}
+  .utv-card .btn{margin-top:auto; padding:10px 18px}
+  .utv-nota{font-size:.8rem; max-width:none; margin:16px 0 0}
+  @media (min-width:640px){
+    .utv-grid{gap:18px; grid-template-columns:repeat(2,1fr)}
+    .utv-card{display:flex; flex-direction:column}
+    .utv-card img{height:auto}
+    .utv-card .body{flex:1; padding:18px 20px 20px}
+    .utv-card h3{font-size:1.9rem}
+    .utv-precio b{font-size:2.1rem}
+  }
+  @media (min-width:900px){ .utv-grid{grid-template-columns:repeat(3,1fr)} }
+
   /* ============ TRAILERS ============ */
   .trailer-grid{display:grid; gap:18px; grid-template-columns:1fr}
   @media (min-width:640px){ .trailer-grid{grid-template-columns:repeat(2,1fr)} }
@@ -904,6 +929,75 @@
       <p>Para enviar un vehículo a Cuba, su marca y modelo deben estar aprobados por el Comité Evaluador de Medios Automotores (CEMA) y cumplir los requisitos aplicables a la operación.</p>
       <p style="margin-top:10px">En Macias Logistics contamos con todas las licencias del Departamento de Comercio de Estados Unidos requeridas para nuestras operaciones de exportación a Cuba. Somos proveedores oficiales directos en Cuba y gestionamos tu operación a través de nuestros canales, sin intermediarios comerciales y conforme a las leyes vigentes en ambos países.</p>
       <p style="margin-top:10px">A continuación, te presentamos la lista oficial de vehículos que podemos gestionar bajo nuestros contratos y de los que somos proveedores directos en Cuba. Encuentra tu opción por marca, modelo o categoría: nuestro equipo te acompaña de principio a fin.</p>
+    </div>
+
+    <!-- UTV con precio de referencia: precio y nota salen de PRECIO_REFERENCIA y REFERENCIA_NOTA (cotizador).
+         data-ref = marca|modelo del catálogo|posición de la versión en la lista -->
+    <div class="utv-block reveal">
+      <h2>Utilitarios y UTV disponibles</h2>
+      <div class="utv-grid">
+      <article class="utv-card" data-ref="KAWASAKI|MULE|0">
+        <img src="img/utv/kawasaki-mule-sx-4x4.webp" width="800" height="548" loading="lazy" decoding="async" alt="Kawasaki Mule SX 4x4">
+        <div class="body">
+          <p class="utv-marca">Kawasaki</p>
+          <h3>Mule SX <span>4x4</span></h3>
+          <p class="utv-version">2027</p>
+          <p class="utv-precio">Precio a consultar</p>
+          <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Kawasaki Mule SX 4x4">Cotizar</a>
+        </div>
+      </article>
+      <article class="utv-card" data-ref="KAWASAKI|MULE|1">
+        <img src="img/utv/kawasaki-mule-pro-mx.webp" width="800" height="548" loading="lazy" decoding="async" alt="Kawasaki Mule PRO-MX">
+        <div class="body">
+          <p class="utv-marca">Kawasaki</p>
+          <h3>Mule PRO-MX</h3>
+          <p class="utv-version">2027</p>
+          <p class="utv-precio">Precio a consultar</p>
+          <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Kawasaki Mule PRO-MX">Cotizar</a>
+        </div>
+      </article>
+      <article class="utv-card" data-ref="KAWASAKI|MULE|2">
+        <img src="img/utv/kawasaki-mule-pro-fxt-1000-le.webp" width="800" height="548" loading="lazy" decoding="async" alt="Kawasaki Mule PRO-FXT 1000 LE">
+        <div class="body">
+          <p class="utv-marca">Kawasaki</p>
+          <h3>Mule PRO-FXT 1000 LE</h3>
+          <p class="utv-version">2027</p>
+          <p class="utv-precio">Precio a consultar</p>
+          <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Kawasaki Mule PRO-FXT 1000 LE">Cotizar</a>
+        </div>
+      </article>
+      <article class="utv-card" data-ref="KAWASAKI|TERYX|0">
+        <img src="img/utv/kawasaki-teryx-krx4-1000-es.webp" width="800" height="548" loading="lazy" decoding="async" alt="Kawasaki Teryx KRX4 1000 eS">
+        <div class="body">
+          <p class="utv-marca">Kawasaki</p>
+          <h3>Teryx KRX4 1000&nbsp;<span>eS</span></h3>
+          <p class="utv-version">4 plazas</p>
+          <p class="utv-precio">Precio a consultar</p>
+          <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Kawasaki Teryx KRX4 1000 eS">Cotizar</a>
+        </div>
+      </article>
+      <article class="utv-card" data-ref="HONDA|Talon 1000X-4|0">
+        <img src="img/utv/honda-talon-1000x-4.webp" width="800" height="548" loading="lazy" decoding="async" alt="Honda Talon 1000X-4">
+        <div class="body">
+          <p class="utv-marca">Honda</p>
+          <h3>Talon 1000X-4</h3>
+          <p class="utv-version">2026 · FOX Live Valve</p>
+          <p class="utv-precio">Precio a consultar</p>
+          <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Honda Talon 1000X-4">Cotizar</a>
+        </div>
+      </article>
+      <article class="utv-card" data-ref="HONDA|Talon 1000R-4|0">
+        <img src="img/utv/honda-talon-1000r-4.webp" width="800" height="548" loading="lazy" decoding="async" alt="Honda Talon 1000R-4">
+        <div class="body">
+          <p class="utv-marca">Honda</p>
+          <h3>Talon 1000R-4</h3>
+          <p class="utv-version">2026 · FOX Live Valve</p>
+          <p class="utv-precio">Precio a consultar</p>
+          <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Honda Talon 1000R-4">Cotizar</a>
+        </div>
+      </article>
+      </div>
+      <p class="utv-nota" id="utv-nota"></p>
     </div>
 
     <div class="catalog-controls reveal">
@@ -3291,6 +3385,21 @@
     };
     if (apply(cfgMarca, savedMarca) && apply(cfgModelo, savedModelo) && !TIER_PRICING[savedTier].custom) apply(cfgAno, savedAno);
   })();
+
+  // Tarjetas de UTV en Vehículos: mismo precio y misma nota que el cotizador; "Cotizar" lo abre con marca y modelo elegidos
+  document.getElementById('utv-nota').textContent = REFERENCIA_NOTA + 'Imágenes ilustrativas.';
+  document.querySelectorAll('.utv-card').forEach(card => {
+    const [marca, modelo, i] = card.dataset.ref.split('|');
+    const ref = (PRECIO_REFERENCIA[marca + '|' + modelo] || [])[i];
+    if (ref) card.querySelector('.utv-precio').replaceChildren('Desde ', Object.assign(document.createElement('b'), { textContent: fmtUSD(ref[1]) }));
+    card.querySelector('.btn').addEventListener('click', () => {
+      selectTier('utv');
+      [[cfgMarca, marca], [cfgModelo, modelo]].forEach(([select, value]) => {
+        select.value = value;
+        select.dispatchEvent(new Event('change'));
+      });
+    });
+  });
 
   // Contexto de la cotización para el formulario "Solicita tu cotización"
   function quoteFormFields(){
