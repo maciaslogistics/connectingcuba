@@ -853,7 +853,7 @@
 </section>
 
 <!-- ============ OPINIONES (inicio) ============
-     Solo opiniones reales recibidas por /opinar, con autorización para publicar y comprobadas con el vehículo entregado.
+     Solo opiniones reales recibidas por /opinar, con autorización para publicar.
      Se publican todas las autorizadas, también las críticas. Con la lista vacía, el bloque solo invita a opinar.
      Cada una: {"estrellas":1-5, "texto":"", "nombre":"el que escribió, o sus iniciales si lo pidió", "vehiculo":"", "fecha":"AAAA-MM", "respuesta":"(opcional)"} -->
 <section class="opiniones" data-page="inicio">
@@ -861,7 +861,7 @@
     <div class="head reveal">
       <span class="eyebrow">OPINIONES DE CLIENTES</span>
       <h2 id="opiniones-titulo">¿Ya recibiste tu vehículo?</h2>
-      <p id="opiniones-media">Cuéntanos cómo fue tu envío. Solo publicamos opiniones reales, comprobadas con cada vehículo entregado.</p>
+      <p id="opiniones-media">Cuéntanos cómo fue tu envío. Solo publicamos opiniones reales de nuestros clientes.</p>
     </div>
     <div class="opiniones-grid reveal" id="opiniones-lista"></div>
     <div class="opiniones-ctas reveal">
@@ -3141,7 +3141,7 @@
     const media = opiniones.reduce((s, o) => s + o.estrellas, 0) / opiniones.length;
     document.getElementById('opiniones-titulo').textContent = 'Lo que dicen nuestros clientes';
     document.getElementById('opiniones-media').textContent = media.toLocaleString('es', { maximumFractionDigits: 1 }) + ' de 5 · ' +
-      opiniones.length + (opiniones.length === 1 ? ' entrega verificada' : ' entregas verificadas');
+      opiniones.length + (opiniones.length === 1 ? ' opinión' : ' opiniones');
     const tarjetas = opiniones.map((o, i) => {
       const card = nuevo('article', 'opinion', '');
       const estrellas = nuevo('div', 'opinion-estrellas', '★'.repeat(o.estrellas) + '☆'.repeat(5 - o.estrellas));
@@ -3150,7 +3150,7 @@
       const pie = nuevo('footer', '', '');
       const [ano, mes] = o.fecha.split('-').map(Number);
       const fecha = new Date(ano, mes - 1).toLocaleDateString('es', { month: 'long', year: 'numeric' });
-      pie.append(nuevo('b', '', o.nombre), ['Entrega verificada', o.vehiculo, fecha].filter(Boolean).join(' · '));
+      pie.append(nuevo('b', '', o.nombre), [o.vehiculo, fecha].filter(Boolean).join(' · '));
       card.append(estrellas);
       if (o.texto) card.append(nuevo('p', '', o.texto));
       if (o.respuesta) card.append(nuevo('p', 'opinion-respuesta', 'Respuesta de ConnectingCuba: ' + o.respuesta));

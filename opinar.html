@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cuéntanos cómo fue tu envío | ConnectingCuba</title>
-<meta name="description" content="Valora nuestro servicio en menos de un minuto. Comprobamos cada opinión con el vehículo entregado.">
+<meta name="description" content="Valora nuestro servicio en menos de un minuto.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ConnectingCuba">
 <meta property="og:title" content="Cuéntanos cómo fue tu envío">
@@ -77,12 +77,14 @@
   :root[data-theme="dark"] .brand-logo-light{display:none}
   :root[data-theme="dark"] .brand-logo-dark{display:block}
 
-  main.wrap{flex:1 0 auto; width:100%; padding-top:56px; padding-bottom:80px}
-  .page-head h1{font-size:clamp(2rem,5vw,2.8rem); line-height:1.1; margin-top:10px}
+  /* título y formulario en una sola columna centrada; el pie, al mismo ancho que la cabecera */
+  main.wrap{flex:1 0 auto; width:100%; max-width:608px; padding-top:56px; padding-bottom:80px}
+  footer .wrap{max-width:1180px}
+  .page-head h1{font-size:clamp(2rem,5vw,2.8rem); line-height:1.1; margin-top:10px; text-wrap:balance}
   .page-head p{margin:14px 0 28px}
 
   /* ============ FORMULARIO DE OPINIÓN ============ */
-  .opinar{max-width:560px; background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:28px}
+  .opinar{background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:28px}
   .opinar fieldset{border:0; margin:0 0 24px; padding:0; min-width:0}
   .opinar legend, .opinar .campo > label{display:block; padding:0; margin-bottom:8px; font-weight:600; font-size:.95rem; color:var(--ink)}
   .opinar .campo{margin-bottom:24px}
