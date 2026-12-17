@@ -512,29 +512,33 @@
   }
 
   /* ============ UTV CON PRECIO DE REFERENCIA ============ */
-  .utv-block{margin-bottom:48px}
-  .utv-block h2{font-size:clamp(1.7rem, 4vw, 2.3rem); margin-bottom:20px}
-  .utv-grid{display:grid; gap:14px; grid-template-columns:1fr}
-  .utv-card{display:grid; grid-template-columns:42% 1fr; background:var(--surface); border:1px solid var(--line); border-radius:4px; overflow:hidden}
+  .utv-block{margin-bottom:36px}
+  .utv-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px}
+  .utv-block h2{font-size:clamp(1.45rem, 4vw, 2.1rem)}
+  .utv-ctrl{display:flex; gap:6px; flex:none}
+  .utv-ctrl button{width:34px; height:34px; padding:0; display:grid; place-items:center; border:1px solid var(--line); border-radius:3px; background:var(--surface); color:var(--ink); cursor:pointer}
+  .utv-ctrl button:hover{background:var(--surface-2)}
+  .utv-ctrl svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .utv-grid{--gap:14px; position:relative; display:flex; gap:var(--gap); overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none}
+  .utv-grid::-webkit-scrollbar{display:none}
+  .utv-card{flex:0 0 min(88%, 350px); scroll-snap-align:start; display:grid; grid-template-columns:44% 1fr; background:var(--surface); border:1px solid var(--line); border-radius:4px; overflow:hidden}
   .utv-card img{width:100%; height:100%; object-fit:contain; background:#fff}
   .utv-card .body{display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:14px}
   .utv-card p{line-height:1.35; margin:0}
-  .utv-marca, .utv-version{font-size:.84rem}
-  .utv-card h3{font-size:1.5rem; font-weight:800; color:var(--ink); margin:4px 0}
+  .utv-marca, .utv-version{font-size:.8rem}
+  .utv-card h3{font-size:1.4rem; font-weight:800; color:var(--ink); margin:3px 0}
   .utv-card h3 span{text-transform:none}
-  .utv-card .utv-precio{font-size:.88rem; margin:10px 0 12px}
-  .utv-precio b{font-family:'Big Shoulders Display', 'Arial Narrow', sans-serif; font-size:1.65rem; font-weight:800; line-height:1; color:var(--teal-strong); margin-left:4px}
-  .utv-card .btn{margin-top:auto; padding:10px 18px}
-  .utv-nota{font-size:.8rem; max-width:none; margin:16px 0 0}
-  @media (min-width:640px){
-    .utv-grid{gap:18px; grid-template-columns:repeat(2,1fr)}
-    .utv-card{display:flex; flex-direction:column}
-    .utv-card img{height:auto}
-    .utv-card .body{flex:1; padding:18px 20px 20px}
-    .utv-card h3{font-size:1.9rem}
-    .utv-precio b{font-size:2.1rem}
-  }
-  @media (min-width:900px){ .utv-grid{grid-template-columns:repeat(3,1fr)} }
+  .utv-card .utv-precio{font-size:.84rem; margin:8px 0 10px}
+  .utv-precio b{font-family:'Big Shoulders Display', 'Arial Narrow', sans-serif; font-size:1.6rem; font-weight:800; line-height:1; color:var(--teal-strong); margin-left:4px}
+  .utv-precio b.consultar{font-size:1.25rem; margin-left:0}
+  .utv-card .btn{margin-top:auto; padding:8px 16px}
+  .utv-puntos{display:flex; justify-content:center; margin-top:6px}
+  .utv-puntos button{width:24px; height:24px; padding:0; border:0; background:none; display:grid; place-items:center; cursor:pointer}
+  .utv-puntos button::before{content:''; width:8px; height:8px; border-radius:4px; background:var(--ink-mute); opacity:.4; transition:width .2s ease, opacity .2s ease, background .2s ease}
+  .utv-puntos button[aria-current]::before{width:18px; background:var(--teal-strong); opacity:1}
+  .utv-nota{font-size:.76rem; line-height:1.5; max-width:none; margin:6px 0 0}
+  @media (max-width:639px){ #utv-prev, #utv-next{display:none} }
+  @media (min-width:1000px){ .utv-grid{--gap:18px} .utv-card{flex-basis:calc((100% - 2 * var(--gap)) / 3)} }
 
   /* ============ TRAILERS ============ */
   .trailer-grid{display:grid; gap:18px; grid-template-columns:1fr}
@@ -931,19 +935,46 @@
       <p style="margin-top:10px">A continuación, te presentamos la lista oficial de vehículos que podemos gestionar bajo nuestros contratos y de los que somos proveedores directos en Cuba. Encuentra tu opción por marca, modelo o categoría: nuestro equipo te acompaña de principio a fin.</p>
     </div>
 
-    <!-- UTV con precio de referencia: precio y nota salen de PRECIO_REFERENCIA y REFERENCIA_NOTA (cotizador).
+    <!-- UTV y utilitarios: precio (si lo hay) y nota salen de PRECIO_REFERENCIA y REFERENCIA_NOTA (cotizador).
          data-ref = marca|modelo del catálogo|posición de la versión en la lista -->
     <div class="utv-block reveal">
-      <h2>Utilitarios y UTV disponibles</h2>
-      <div class="utv-grid">
+      <div class="utv-head">
+        <h2>Utilitarios y UTV disponibles</h2>
+        <div class="utv-ctrl">
+          <button type="button" id="utv-prev" aria-label="Vehículo anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+          <button type="button" id="utv-pausa" aria-label="Pausar el desplazamiento"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg></button>
+          <button type="button" id="utv-next" aria-label="Vehículo siguiente"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+        </div>
+      </div>
+      <div class="utv-grid" id="utv-fila">
       <article class="utv-card" data-ref="KAWASAKI|MULE|0">
         <img src="img/utv/kawasaki-mule-sx-4x4.webp" width="800" height="548" loading="lazy" decoding="async" alt="Kawasaki Mule SX 4x4">
         <div class="body">
           <p class="utv-marca">Kawasaki</p>
           <h3>Mule SX <span>4x4</span></h3>
           <p class="utv-version">2027</p>
-          <p class="utv-precio">Precio a consultar</p>
+          <p class="utv-precio"><b class="consultar">Precio a consultar</b></p>
           <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Kawasaki Mule SX 4x4">Cotizar</a>
+        </div>
+      </article>
+      <article class="utv-card" data-ref="CLUB CAR|Carryall 700">
+        <img src="img/utv/club-car-carryall-700.webp" width="800" height="548" loading="lazy" decoding="async" alt="Club Car Carryall 700">
+        <div class="body">
+          <p class="utv-marca">Club Car</p>
+          <h3>Carryall 700</h3>
+          <p class="utv-version">Utilitario de trabajo</p>
+          <p class="utv-precio"><b class="consultar">Precio a consultar</b></p>
+          <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Club Car Carryall 700">Cotizar</a>
+        </div>
+      </article>
+      <article class="utv-card">
+        <img src="img/utv/club-car-villager-8.webp" width="800" height="548" loading="lazy" decoding="async" alt="Club Car Villager 8">
+        <div class="body">
+          <p class="utv-marca">Club Car</p>
+          <h3>Villager 8</h3>
+          <p class="utv-version">8 pasajeros</p>
+          <p class="utv-precio"><b class="consultar">Precio a consultar</b></p>
+          <a class="btn btn-ghost" href="https://wa.me/17865200009?text=Hola%2C%20quiero%20cotizar%20un%20Club%20Car%20Villager%208%20(8%20pasajeros)%20desde%20ConnectingCuba." target="_blank" rel="noopener" aria-label="Cotizar Club Car Villager 8 por WhatsApp">Cotizar</a>
         </div>
       </article>
       <article class="utv-card" data-ref="KAWASAKI|MULE|1">
@@ -952,8 +983,18 @@
           <p class="utv-marca">Kawasaki</p>
           <h3>Mule PRO-MX</h3>
           <p class="utv-version">2027</p>
-          <p class="utv-precio">Precio a consultar</p>
+          <p class="utv-precio"><b class="consultar">Precio a consultar</b></p>
           <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Kawasaki Mule PRO-MX">Cotizar</a>
+        </div>
+      </article>
+      <article class="utv-card" data-ref="E-Z-GO|Express 6">
+        <img src="img/utv/ezgo-express-6.webp" width="800" height="548" loading="lazy" decoding="async" alt="E-Z-GO Express 6">
+        <div class="body">
+          <p class="utv-marca">E-Z-GO</p>
+          <h3>Express 6</h3>
+          <p class="utv-version">6 pasajeros</p>
+          <p class="utv-precio"><b class="consultar">Precio a consultar</b></p>
+          <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar E-Z-GO Express 6">Cotizar</a>
         </div>
       </article>
       <article class="utv-card" data-ref="KAWASAKI|MULE|2">
@@ -962,8 +1003,18 @@
           <p class="utv-marca">Kawasaki</p>
           <h3>Mule PRO-FXT 1000 LE</h3>
           <p class="utv-version">2027</p>
-          <p class="utv-precio">Precio a consultar</p>
+          <p class="utv-precio"><b class="consultar">Precio a consultar</b></p>
           <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Kawasaki Mule PRO-FXT 1000 LE">Cotizar</a>
+        </div>
+      </article>
+      <article class="utv-card" data-ref="CLUB CAR|Onward 4 pasajeros">
+        <img src="img/utv/club-car-onward-4.webp" width="800" height="548" loading="lazy" decoding="async" alt="Club Car Onward 4">
+        <div class="body">
+          <p class="utv-marca">Club Car</p>
+          <h3>Onward 4</h3>
+          <p class="utv-version">4 pasajeros</p>
+          <p class="utv-precio"><b class="consultar">Precio a consultar</b></p>
+          <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Club Car Onward 4">Cotizar</a>
         </div>
       </article>
       <article class="utv-card" data-ref="KAWASAKI|TERYX|0">
@@ -972,7 +1023,7 @@
           <p class="utv-marca">Kawasaki</p>
           <h3>Teryx KRX4 1000&nbsp;<span>eS</span></h3>
           <p class="utv-version">4 plazas</p>
-          <p class="utv-precio">Precio a consultar</p>
+          <p class="utv-precio"><b class="consultar">Precio a consultar</b></p>
           <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Kawasaki Teryx KRX4 1000 eS">Cotizar</a>
         </div>
       </article>
@@ -982,7 +1033,7 @@
           <p class="utv-marca">Honda</p>
           <h3>Talon 1000X-4</h3>
           <p class="utv-version">2026 · FOX Live Valve</p>
-          <p class="utv-precio">Precio a consultar</p>
+          <p class="utv-precio"><b class="consultar">Precio a consultar</b></p>
           <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Honda Talon 1000X-4">Cotizar</a>
         </div>
       </article>
@@ -992,11 +1043,12 @@
           <p class="utv-marca">Honda</p>
           <h3>Talon 1000R-4</h3>
           <p class="utv-version">2026 · FOX Live Valve</p>
-          <p class="utv-precio">Precio a consultar</p>
+          <p class="utv-precio"><b class="consultar">Precio a consultar</b></p>
           <a class="btn btn-ghost" href="#calculadora" aria-label="Cotizar Honda Talon 1000R-4">Cotizar</a>
         </div>
       </article>
       </div>
+      <div class="utv-puntos" id="utv-puntos"></div>
       <p class="utv-nota" id="utv-nota"></p>
     </div>
 
@@ -3388,18 +3440,78 @@
 
   // Tarjetas de UTV en Vehículos: mismo precio y misma nota que el cotizador; "Cotizar" lo abre con marca y modelo elegidos
   document.getElementById('utv-nota').textContent = REFERENCIA_NOTA + 'Imágenes ilustrativas.';
-  document.querySelectorAll('.utv-card').forEach(card => {
+  document.querySelectorAll('.utv-card[data-ref]').forEach(card => {
     const [marca, modelo, i] = card.dataset.ref.split('|');
     const ref = (PRECIO_REFERENCIA[marca + '|' + modelo] || [])[i];
     if (ref) card.querySelector('.utv-precio').replaceChildren('Desde ', Object.assign(document.createElement('b'), { textContent: fmtUSD(ref[1]) }));
     card.querySelector('.btn').addEventListener('click', () => {
-      selectTier('utv');
+      const { [1]: tipo } = CATALOG.find(r => r[0] === marca && r[2] === modelo);
+      selectTier(Object.keys(TIER_TIPOS).find(k => TIER_TIPOS[k].includes(tipo)));
       [[cfgMarca, marca], [cfgModelo, modelo]].forEach(([select, value]) => {
         select.value = value;
         select.dispatchEvent(new Event('change'));
       });
     });
   });
+
+  // Fila de UTV: avanza una tarjeta cada 3,5 s y da la vuelta sin fin. Se detiene con el ratón o el foco encima, unos
+  // segundos tras tocarla, con el botón de pausa y fuera de pantalla; con "reducir movimiento" no avanza sola.
+  (function(){
+    const fila = document.getElementById('utv-fila');
+    const pausa = document.getElementById('utv-pausa');
+    let detenida = false, encima = false, visible = false, espera = 0;
+    const tarjetas = [...fila.children], n = tarjetas.length;
+    const paso = () => fila.children[1].offsetLeft - fila.children[0].offsetLeft;
+    const primera = () => Math.round(fila.scrollLeft / paso());
+    // avanza d tarjetas (negativo: atrás); antes recoloca las que no se ven para que la fila no tenga principio ni fin
+    function mover(d){
+      const p = paso(), actual = primera(), resto = fila.scrollLeft - actual * p;
+      const sitio = d > 0 ? 1 : n - Math.ceil(fila.clientWidth / p) - 1;
+      for (let i = actual; i > sitio; i--) fila.append(fila.firstElementChild);
+      for (let i = actual; i < sitio; i++) fila.prepend(fila.lastElementChild);
+      fila.scrollTo({ left: sitio * p + resto, behavior: 'instant' });
+      fila.scrollTo({ left: (sitio + d) * p, behavior: reduceMotion ? 'instant' : 'smooth' });
+    }
+    const puntos = tarjetas.map((card, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Ver ' + card.querySelector('img').alt);
+      b.addEventListener('click', () => {
+        esperar();
+        const d = (i - tarjetas.indexOf(fila.children[primera()]) + n) % n;
+        if (d) mover(d > n / 2 ? d - n : d);
+      });
+      return b;
+    });
+    document.getElementById('utv-puntos').append(...puntos);
+    let marcado = -1;
+    function marcar(){
+      const i = tarjetas.indexOf(fila.children[primera()]);
+      if (i < 0 || i === marcado) return;
+      if (marcado >= 0) puntos[marcado].removeAttribute('aria-current');
+      puntos[marcado = i].setAttribute('aria-current', 'true');
+    }
+    puntos[0].setAttribute('aria-current', 'true');
+    marcado = 0;
+    fila.addEventListener('scroll', marcar, { passive: true });
+    const esperar = () => { espera = Date.now() + 6000; };
+    document.getElementById('utv-prev').addEventListener('click', () => { esperar(); mover(-1); });
+    document.getElementById('utv-next').addEventListener('click', () => { esperar(); mover(1); });
+    ['touchstart', 'touchend', 'wheel'].forEach(e => fila.addEventListener(e, esperar, { passive: true }));
+    fila.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') encima = true; });
+    fila.addEventListener('pointerleave', () => { encima = false; });
+    pausa.addEventListener('click', () => {
+      detenida = !detenida;
+      espera = 0;
+      pausa.setAttribute('aria-label', detenida ? 'Reanudar el desplazamiento' : 'Pausar el desplazamiento');
+      pausa.querySelector('path').setAttribute('d', detenida ? 'M5 3.5v9l7-4.5z' : 'M5.5 3.5v9M10.5 3.5v9');
+    });
+    if (reduceMotion) { pausa.hidden = true; pausa.style.display = 'none'; return; }
+    new IntersectionObserver(avisos => { visible = avisos[avisos.length - 1].isIntersecting; }, { threshold: .5 }).observe(fila);
+    setInterval(() => {
+      if (visible && !detenida && !encima && !document.hidden && Date.now() > espera && !fila.contains(document.activeElement)) mover(1);
+    }, 3500);
+  })();
 
   // Contexto de la cotización para el formulario "Solicita tu cotización"
   function quoteFormFields(){
