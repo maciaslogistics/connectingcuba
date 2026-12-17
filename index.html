@@ -414,6 +414,18 @@
   .quicklink em{font-style:normal; font-size:.82rem; color:var(--ink-mute)}
   .quicklink-primary{border-color:var(--amber); background:var(--teal-soft)}
 
+  /* ============ OPINIONES (inicio) ============ */
+  .opiniones .head{margin-bottom:28px}
+  .opiniones-grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+  .opinion{display:flex; flex-direction:column; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:22px; max-width:560px}
+  .opinion-estrellas{color:var(--amber); font-size:1.15rem; line-height:1; letter-spacing:.1em}
+  .opinion p{margin:0; font-size:.95rem; color:var(--ink); overflow-wrap:anywhere}
+  .opinion .opinion-respuesta{font-size:.86rem; color:var(--ink-mute); border-left:2px solid var(--line); padding-left:12px}
+  .opinion footer{background:none; padding:0; margin-top:auto; color:var(--ink-mute); font-size:.82rem; line-height:1.5}
+  .opinion footer b{display:block; color:var(--ink); font-size:.92rem}
+  .opiniones-grid:not(:empty) + .opiniones-ctas{margin-top:20px}
+  .opiniones-ctas{display:flex; flex-wrap:wrap; gap:12px}
+
   /* ============ CALCULADORA DE ENVÍO ============ */
   .configurator{display:grid; gap:32px; grid-template-columns:1fr 340px; align-items:start}
   @media (max-width:900px){ .configurator{grid-template-columns:minmax(0,1fr)} }
@@ -839,6 +851,26 @@
     </div>
   </div>
 </section>
+
+<!-- ============ OPINIONES (inicio) ============
+     Solo opiniones reales recibidas por /opinar, con autorización para publicar y comprobadas con el vehículo entregado.
+     Se publican todas las autorizadas, también las críticas. Con la lista vacía, el bloque solo invita a opinar.
+     Cada una: {"estrellas":1-5, "texto":"", "nombre":"el que escribió, o sus iniciales si lo pidió", "vehiculo":"", "fecha":"AAAA-MM", "respuesta":"(opcional)"} -->
+<section class="opiniones" data-page="inicio">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">OPINIONES DE CLIENTES</span>
+      <h2 id="opiniones-titulo">¿Ya recibiste tu vehículo?</h2>
+      <p id="opiniones-media">Cuéntanos cómo fue tu envío. Solo publicamos opiniones reales, comprobadas con cada vehículo entregado.</p>
+    </div>
+    <div class="opiniones-grid reveal" id="opiniones-lista"></div>
+    <div class="opiniones-ctas reveal">
+      <a class="btn btn-primary" href="/opinar">Dejar mi opinión</a>
+      <button type="button" class="btn btn-ghost" id="opiniones-mas" hidden>Ver todas las opiniones</button>
+    </div>
+  </div>
+</section>
+<script type="application/json" id="cc-opiniones">[]</script>
 
 <!-- ============ GRUPO / DIVISIONS ============ -->
 <section id="grupo" data-page="grupo">
@@ -3100,6 +3132,37 @@
       window.scrollTo({top: 0});
     }
   });
+
+  // ===== Opiniones de clientes (inicio) =====
+  (function(){
+    const opiniones = JSON.parse(document.getElementById('cc-opiniones').textContent).sort((a, b) => b.fecha.localeCompare(a.fecha));
+    if (!opiniones.length) return;
+    const nuevo = (tag, clase, texto) => Object.assign(document.createElement(tag), { className: clase, textContent: texto });
+    const media = opiniones.reduce((s, o) => s + o.estrellas, 0) / opiniones.length;
+    document.getElementById('opiniones-titulo').textContent = 'Lo que dicen nuestros clientes';
+    document.getElementById('opiniones-media').textContent = media.toLocaleString('es', { maximumFractionDigits: 1 }) + ' de 5 · ' +
+      opiniones.length + (opiniones.length === 1 ? ' entrega verificada' : ' entregas verificadas');
+    const tarjetas = opiniones.map((o, i) => {
+      const card = nuevo('article', 'opinion', '');
+      const estrellas = nuevo('div', 'opinion-estrellas', '★'.repeat(o.estrellas) + '☆'.repeat(5 - o.estrellas));
+      estrellas.setAttribute('role', 'img');
+      estrellas.setAttribute('aria-label', o.estrellas + ' de 5 estrellas');
+      const pie = nuevo('footer', '', '');
+      const [ano, mes] = o.fecha.split('-').map(Number);
+      const fecha = new Date(ano, mes - 1).toLocaleDateString('es', { month: 'long', year: 'numeric' });
+      pie.append(nuevo('b', '', o.nombre), ['Entrega verificada', o.vehiculo, fecha].filter(Boolean).join(' · '));
+      card.append(estrellas);
+      if (o.texto) card.append(nuevo('p', '', o.texto));
+      if (o.respuesta) card.append(nuevo('p', 'opinion-respuesta', 'Respuesta de ConnectingCuba: ' + o.respuesta));
+      card.append(pie);
+      card.hidden = i >= 6;
+      return card;
+    });
+    document.getElementById('opiniones-lista').append(...tarjetas);
+    const mas = document.getElementById('opiniones-mas');
+    mas.hidden = opiniones.length <= 6;
+    mas.addEventListener('click', () => { tarjetas.forEach(t => { t.hidden = false; }); mas.hidden = true; });
+  })();
 
   // ===== Catálogo de vehículos autorizados (CEMA) =====
   // Fuente única: las filas de <tbody id="cat-tbody"> del HTML. Se leen como [marca, tipo, modelo].
