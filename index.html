@@ -611,8 +611,11 @@
      y recortaba el cuadro. Reglas separadas: un selector desconocido invalidaría la lista entera */
   .video-card video:fullscreen{object-fit:contain}
   .video-card video:-webkit-full-screen{object-fit:contain}
-  @media (max-width:860px){ .video-grid{grid-template-columns:repeat(2,1fr); max-width:440px} }
-  @media (max-width:420px){ .video-grid{grid-template-columns:1fr; max-width:300px} }
+  /* en móvil, una sola fila que se desliza: apilados, los videos dejaban las fotos varias pantallas más abajo */
+  @media (max-width:860px){
+    .video-grid{display:flex; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:10px; margin-bottom:22px; scrollbar-width:thin}
+    .video-card{flex:0 0 min(60%,200px); scroll-snap-align:start}
+  }
   .gal-grid-videos{display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 
   .lightbox{position:fixed; inset:0; z-index:100; background:rgba(7,22,32,.94); display:flex; align-items:center; justify-content:center}
@@ -1713,8 +1716,8 @@
 
     <div class="cfg-contact reveal" id="cfg-contact-anchor">
       <div>
-        <h2>Solicita tu cotización con descuento</h2>
-        <p style="margin:10px 0 0">Completa tus datos y envíanos tu solicitud para acceder a la promoción web. Nuestro equipo se pondrá en contacto contigo para revisar los detalles de tu envío. También puedes continuar por WhatsApp con la cotización que acabas de configurar.</p>
+        <h2>Solicita tu cotización<span class="solo-promo"> con descuento</span></h2>
+        <p style="margin:10px 0 0">Completa tus datos y envíanos tu solicitud<span class="solo-promo"> para acceder a la promoción web</span>. Nuestro equipo se pondrá en contacto contigo para revisar los detalles de tu envío. También puedes continuar por WhatsApp con la cotización que acabas de configurar.</p>
       </div>
       <form class="cfg-contact-form" id="cfg-contact-form">
         <input type="hidden" name="access_key" value="fb605cfe-6569-4f2f-825c-e3b6fa166d8e">
@@ -1723,7 +1726,7 @@
         <div class="field"><label for="cfg-name">Nombre</label><input id="cfg-name" name="name" type="text" placeholder="Tu nombre completo"></div>
         <div class="field"><label for="cfg-email">Correo electrónico*</label><input id="cfg-email" name="email" type="email" required placeholder="tucorreo@ejemplo.com"></div>
         <div class="field"><label for="cfg-phone">Teléfono / WhatsApp</label><input id="cfg-phone" name="telefono" type="tel" placeholder="+1 786 000 0000"></div>
-        <button class="btn btn-primary" type="submit">Solicitar mi cotización con descuento</button>
+        <button class="btn btn-primary" type="submit"><span>Solicitar mi cotización<span class="solo-promo"> con descuento</span></span></button>
         <p class="sent mono" role="status" hidden style="color:var(--teal-strong); font-size:.82rem; margin-top:12px">✓ Recibido — te contactaremos en breve con los siguientes pasos.</p>
         <p class="err mono" role="alert" hidden style="color:var(--error); font-size:.82rem; margin-top:12px">No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.</p>
       </form>
@@ -3162,14 +3165,19 @@
   const catEmpty = document.createElement('tr');
   catEmpty.innerHTML = '<td colspan="3" class="catalog-empty">No encontramos coincidencias. Prueba con otra marca, modelo o categoría.</td>';
 
+  // "UTV" y "side by side" (también a medio escribir) buscan por categoría; el resto del texto, por marca y modelo
+  const UTV_RE = /\butvs?\b|\bside([\s-]*b(y([\s-]*s(i(de?)?)?)?)?)?\b/g;
   function renderCatalog(){
-    const query = normalize(catSearch.value);
+    const escrito = normalize(catSearch.value);
+    const query = escrito.replace(UTV_RE, ' ');
+    const soloUtv = query !== escrito;
     const tokens = query.split(/\s+/).filter(Boolean);
     const whole = compact(query);
     const tipoSel = catTipo.value;
     const rows = CATALOG.filter(r => {
       if (activeBrand && r[0] !== activeBrand) return false;
       if (tipoSel && r[1] !== tipoSel) return false;
+      if (soloUtv && !r[1].includes('(UTV)')) return false;
       return tokens.every(t => r.search.includes(t) || r.dehyphen.includes(dehyphen(t)))
         || (whole.length >= 3 && r.compact.includes(whole));
     });
@@ -3197,9 +3205,9 @@
   // ===== Calculadora de envío =====
   // UTV y utilitarios: sin tarifa, año ni impuesto definidos; nunca muestran importes
   const POR_COTIZAR = {
-    flete: 'Consultar con nuestro equipo',
-    mensaje: 'Por confirmar con nuestro equipo',
-    total: 'Solicitar cotización'
+    texto: 'Por confirmar', // flete, impuestos y total: la misma frase en el resumen, WhatsApp y el formulario
+    nota: 'Nuestro equipo te confirma el flete y los impuestos según las condiciones de tu operación.',
+    seguro: ' El seguro se contrata por separado.'
   };
   // Precio de referencia "desde" del vehículo (USD): total de la tienda en Florida, cargos incluidos. Lista del 16-12-2026.
   // Solo se muestra; nunca se suma al flete, a los impuestos ni al total. Un modelo sin entrada no muestra precio.
@@ -3309,6 +3317,7 @@
     disclaimer: document.getElementById('summary-disclaimer'),
     whatsapp: document.getElementById('summary-whatsapp')
   };
+  const soloPromo = document.querySelectorAll('.solo-promo');
   let currentTier = null;
   let cfgVersion = ''; // versión elegida en una tarjeta de Vehículos; se borra al cambiar de tipo, marca o modelo
   const setVersion = v => { cfgVersion = v; remember('cc_cfg_version', v); };
@@ -3328,7 +3337,7 @@
     const pricing = TIER_PRICING[currentTier];
     const marca = cfgMarca.value, modelo = cfgModelo.value;
     if (!tierRows(currentTier).some(r => r[0] === marca && r[2] === modelo)) return null;
-    if (pricing.porCotizar) return { pricing, marca, modelo, taxText: POR_COTIZAR.mensaje, totalText: POR_COTIZAR.total };
+    if (pricing.porCotizar) return { pricing, marca, modelo, taxText: POR_COTIZAR.texto, totalText: POR_COTIZAR.texto };
     // Remolques y chasis: sin año; flete e impuestos siempre en consulta
     if (pricing.custom) return { pricing, marca, modelo, taxText: CONSULTA, totalText: CONSULTA };
     const ano = Number(cfgAno.value);
@@ -3358,7 +3367,7 @@
     const groups = [['Hola, estoy realizando una cotización desde ConnectingCuba.']];
     if (q && q.pricing.porCotizar) {
       groups.push(vehicleLines(q), [
-        'Flete: ' + POR_COTIZAR.mensaje,
+        'Flete: ' + POR_COTIZAR.texto,
         TAX_PENDING.label + ': ' + q.taxText,
         'Total estimado: ' + q.totalText
       ], ['Quisiera completar esta cotización con su equipo.']);
@@ -3392,7 +3401,7 @@
     [e.base, e.online, e.save].forEach(el => { el.parentElement.hidden = custom; });
     e.fleteRow.hidden = !custom;
     const porCotizar = custom && !!q.pricing.porCotizar;
-    e.fleteRow.lastElementChild.textContent = porCotizar ? POR_COTIZAR.flete : CONSULTA;
+    e.fleteRow.lastElementChild.textContent = porCotizar ? POR_COTIZAR.texto : CONSULTA;
     // Precio de referencia del vehículo (UTV con precio conocido): una fila por versión (o solo la elegida), encima del flete
     const refs = (porCotizar && PRECIO_REFERENCIA[q.marca + '|' + q.modelo] || []).filter(([version]) => !cfgVersion || version === cfgVersion);
     document.querySelectorAll('#summary-rows .ref-row').forEach(r => r.remove());
@@ -3418,7 +3427,8 @@
       [e.base, e.online, e.save].forEach(el => { el.textContent = '—'; });
       e.tax.textContent = q.taxText;
       e.total.textContent = q.totalText;
-      e.disclaimer.textContent = (refs.length ? REFERENCIA_NOTA : '') + 'Este equipo no tiene una tarifa fija en línea — te confirmamos el flete directamente según las condiciones de tu operación. El flete no incluye seguro; el seguro se contrata por separado.';
+      // la nota del precio de referencia ya menciona el seguro
+      e.disclaimer.textContent = porCotizar ? (refs.length ? REFERENCIA_NOTA + POR_COTIZAR.nota : POR_COTIZAR.nota + POR_COTIZAR.seguro) : 'Este equipo no tiene una tarifa fija en línea — te confirmamos el flete directamente según las condiciones de tu operación. El flete no incluye seguro; el seguro se contrata por separado.';
     } else {
       e.vehicle.textContent = `${q.marca} ${q.modelo} (${q.ano})`;
       e.base.classList.add('strike');
@@ -3431,6 +3441,9 @@
     }
     e.whatsapp.href = whatsappHref(q);
     blockIncluded.hidden = !q || custom;
+    // UTV y utilitarios no muestran descuento: el formulario tampoco lo ofrece
+    const sinPromo = !!currentTier && !!TIER_PRICING[currentTier].porCotizar;
+    soloPromo.forEach(el => { el.hidden = sinPromo; });
   }
 
   function selectTier(tier, persist){
@@ -3616,7 +3629,7 @@
     const sentEl = form.querySelector('.sent');
     const errEl = form.querySelector('.err');
     const btn = form.querySelector('button[type="submit"]');
-    const btnLabel = btn ? btn.textContent : '';
+    const btnLabel = btn ? [...btn.childNodes] : [];
     let busy = false;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -3651,7 +3664,7 @@
       } finally {
         clearTimeout(timer);
         busy = false;
-        if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
+        if (btn) { btn.disabled = false; btn.replaceChildren(...btnLabel); }
       }
     });
   }
