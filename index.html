@@ -853,9 +853,8 @@
 </section>
 
 <!-- ============ OPINIONES (inicio) ============
-     Solo opiniones reales recibidas por /opinar, con autorización para publicar.
-     Se publican todas las autorizadas, también las críticas. Con la lista vacía, el bloque solo invita a opinar.
-     Cada una: {"estrellas":1-5, "texto":"", "nombre":"el que escribió, o sus iniciales si lo pidió", "vehiculo":"", "fecha":"AAAA-MM", "respuesta":"(opcional)"} -->
+     Se cargan solas de /api/opiniones (worker/index.js): las que llegan por /opinar, también las críticas.
+     Sin opiniones, o si la carga falla, el bloque solo invita a opinar. -->
 <section class="opiniones" data-page="inicio">
   <div class="wrap">
     <div class="head reveal">
@@ -863,14 +862,13 @@
       <h2 id="opiniones-titulo">¿Ya recibiste tu vehículo?</h2>
       <p id="opiniones-media">Cuéntanos cómo fue tu envío. Solo publicamos opiniones reales de nuestros clientes.</p>
     </div>
-    <div class="opiniones-grid reveal" id="opiniones-lista"></div>
+    <div class="opiniones-grid" id="opiniones-lista"></div>
     <div class="opiniones-ctas reveal">
       <a class="btn btn-primary" href="/opinar">Dejar mi opinión</a>
       <button type="button" class="btn btn-ghost" id="opiniones-mas" hidden>Ver todas las opiniones</button>
     </div>
   </div>
 </section>
-<script type="application/json" id="cc-opiniones">[]</script>
 
 <!-- ============ GRUPO / DIVISIONS ============ -->
 <section id="grupo" data-page="grupo">
@@ -3134,8 +3132,7 @@
   });
 
   // ===== Opiniones de clientes (inicio) =====
-  (function(){
-    const opiniones = JSON.parse(document.getElementById('cc-opiniones').textContent).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  fetch('/api/opiniones').then(r => r.ok ? r.json() : []).then((opiniones) => {
     if (!opiniones.length) return;
     const nuevo = (tag, clase, texto) => Object.assign(document.createElement(tag), { className: clase, textContent: texto });
     const media = opiniones.reduce((s, o) => s + o.estrellas, 0) / opiniones.length;
@@ -3162,7 +3159,7 @@
     const mas = document.getElementById('opiniones-mas');
     mas.hidden = opiniones.length <= 6;
     mas.addEventListener('click', () => { tarjetas.forEach(t => { t.hidden = false; }); mas.hidden = true; });
-  })();
+  }).catch(() => {});
 
   // ===== Catálogo de vehículos autorizados (CEMA) =====
   // Fuente única: las filas de <tbody id="cat-tbody"> del HTML. Se leen como [marca, tipo, modelo].

@@ -7,3 +7,5 @@
 wrangler.jsonc
 qa
 qa/**
+worker
+worker/**
