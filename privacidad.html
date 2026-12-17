@@ -59,6 +59,15 @@
   header.site .wrap{display:flex; align-items:center; justify-content:space-between; padding:11px 24px; gap:20px; max-width:1180px}
   .brand{display:flex; align-items:center; gap:12px; text-decoration:none}
   .brand-logo{height:44px; width:auto; display:block}
+  .henex-logo{height:34px; width:auto; max-width:none}
+  header.site .btn{margin-left:auto; gap:.25em}
+  /* en móvil caben los dos logos y el botón: texto corto */
+  @media (max-width:480px){
+    header.site .wrap{gap:10px}
+    header.site .btn{padding:8px 10px; font-size:.82rem; white-space:nowrap}
+    header.site .btn span{display:none}
+    .henex-logo{height:28px}
+  }
   .brand-logo-dark{display:none}
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]) .brand-logo-light{display:none}
@@ -99,7 +108,11 @@
       <img class="brand-logo brand-logo-light" src="img/logo-macias.png" alt="Macias Logistics">
       <img class="brand-logo brand-logo-dark" src="img/logo-macias-white.png" alt="Macias Logistics">
     </a>
-    <a class="btn" href="/#inicio">← Volver al sitio</a>
+    <a class="btn" href="/#inicio" aria-label="Volver al sitio">← Volver<span> al sitio</span></a>
+    <a class="brand" href="/#grupo" aria-label="Henex Worldwide Group — operación en Cuba">
+      <img class="henex-logo brand-logo-light" src="/img/logo-henex-mark.svg" width="687" height="240" alt="Henex Worldwide Group">
+      <img class="henex-logo brand-logo-dark" src="/img/logo-henex-mark-dark.svg" width="687" height="240" alt="Henex Worldwide Group">
+    </a>
   </div>
 </header>
 
