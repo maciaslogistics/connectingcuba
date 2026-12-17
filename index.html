@@ -2997,6 +2997,15 @@
     mensaje: 'Por confirmar con nuestro equipo',
     total: 'Solicitar cotización'
   };
+  // Precio de referencia "desde" del vehículo (USD): total de la tienda en Florida, cargos incluidos. Lista del 16-12-2026.
+  // Solo se muestra; nunca se suma al flete, a los impuestos ni al total. Un modelo sin entrada no muestra precio.
+  const PRECIO_REFERENCIA = {
+    'KAWASAKI|MULE': [['SX 4x4 (2027)', 10897], ['PRO-MX (2027)', 14597], ['PRO-FXT 1000 LE (2027)', 20597]],
+    'KAWASAKI|TERYX': [['Teryx 1000, 4 plazas', 25697]],
+    'HONDA|Talon 1000X-4': [['FOX Live Valve (2026)', 25797]],
+    'HONDA|Talon 1000R-4': [['FOX Live Valve (2026)', 27797]]
+  };
+  const REFERENCIA_NOTA = 'Precio de referencia del vehículo en Florida, con los cargos de la tienda; sujeto a cambios y disponibilidad. No incluye flete, seguro ni impuestos. ';
   const TIER_PRICING = {
     regular:  { base: 4500, online: 4000, discount: 500, label: 'Vehículo regular / turismo' },
     camion:   { base: 10500, online: 10000, discount: 500, label: 'Camión / tracto-camión' },
@@ -3176,6 +3185,15 @@
     e.fleteRow.hidden = !custom;
     const porCotizar = custom && !!q.pricing.porCotizar;
     e.fleteRow.lastElementChild.textContent = porCotizar ? POR_COTIZAR.flete : CONSULTA;
+    // Precio de referencia del vehículo (UTV con precio conocido): una fila por versión, encima del flete
+    const refs = porCotizar && PRECIO_REFERENCIA[q.marca + '|' + q.modelo] || [];
+    document.querySelectorAll('#summary-rows .ref-row').forEach(r => r.remove());
+    document.getElementById('summary-rows').prepend(...refs.map(([version, usd]) => {
+      const row = document.createElement('div');
+      row.className = 'summary-row highlight ref-row';
+      row.append(...[version, 'Desde ' + fmtUSD(usd)].map(t => Object.assign(document.createElement('span'), { textContent: t })));
+      return row;
+    }));
     e.totalLabel.textContent = 'Total estimado';
     // Etiqueta "por confirmar" solo en vehículos con año; estado vacío y remolques/chasis quedan como siempre
     e.tax.previousElementSibling.textContent = q && (q.taxPending || porCotizar) ? TAX_PENDING.label : 'Impuestos estimados en Cuba';
@@ -3191,7 +3209,7 @@
       [e.base, e.online, e.save].forEach(el => { el.textContent = '—'; });
       e.tax.textContent = q.taxText;
       e.total.textContent = q.totalText;
-      e.disclaimer.textContent = 'Este equipo no tiene una tarifa fija en línea — te confirmamos el flete directamente según las condiciones de tu operación. El flete no incluye seguro; el seguro se contrata por separado.';
+      e.disclaimer.textContent = (refs.length ? REFERENCIA_NOTA : '') + 'Este equipo no tiene una tarifa fija en línea — te confirmamos el flete directamente según las condiciones de tu operación. El flete no incluye seguro; el seguro se contrata por separado.';
     } else {
       e.vehicle.textContent = `${q.marca} ${q.modelo} (${q.ano})`;
       e.base.classList.add('strike');
