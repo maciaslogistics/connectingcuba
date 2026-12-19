@@ -1,5 +1,5 @@
 // usage: node qa/p3test.mjs [base]   p. ej. https://www.connectingcuba.com/  o  http://127.0.0.1:8787/ (wrangler dev)
-// P3: remolques, galería (filtros, Cargar más, visor, videos), accesibilidad y respaldo. Requiere Chrome instalado.
+// P3: galería (filtros, Cargar más, visor, videos), accesibilidad y respaldo. Requiere Chrome instalado.
 // qa/ está en .assetsignore: no se publica en el sitio.
 import { spawn } from 'node:child_process';
 import os from 'node:os';
@@ -26,7 +26,6 @@ const load = async (hash, w = 1440, h = 900, landscape = false) => { await setVP
 const H = `const q = s => document.querySelector(s); const $$ = s => [...document.querySelectorAll(s)]; const R = el => { const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
   const noOverflow = () => { const de = document.documentElement; document.body.style.overflowX = 'visible'; const ok = de.scrollWidth <= de.clientWidth; const sw = de.scrollWidth, cw = de.clientWidth; document.body.style.overflowX = ''; return { ok, sw, cw }; };
   const lbOpen = () => !q('#lightbox').hidden; const fabShown = () => getComputedStyle(q('.fab')).visibility !== 'hidden';
-  const showRemolques = () => { document.querySelectorAll('[data-page]').forEach(el => { el.hidden = el.dataset.page !== 'remolques'; }); $$('#remolques .reveal').forEach(e => e.classList.add('in')); };
   const galCols = () => getComputedStyle(q('#gal-grid')).gridTemplateColumns.split(' ').length;`;
 const X = code => ev(`(async () => { ${H}; ${code} })()`);
 const WIDTHS = [1920, 1440, 1280, 1024, 834, 768, 430, 390, 360];
@@ -37,18 +36,13 @@ await sleep(800);
 const heavyOnHome = netLog.filter(u => /img\/(puertos|entregas|video-posters|trailer-)|\.mp4/.test(u));
 check('Rendimiento: Inicio no descarga fotos, pósters, remolques ni videos de la galería', heavyOnHome.length === 0, heavyOnHome.slice(0, 3).join(' '));
 
-// ===== A/B. Remolques (sección oculta por diseño; se fuerza su visualización) =====
+// ===== A. Remolques: la sección oculta se retiró; su enlace antiguo abre Inicio =====
+await load('remolques');
+const rq = await X(`return { seccion: !!q('#remolques'), inicio: !q('.hero').hidden, titulo: document.title, arriba: scrollY === 0 }`);
+check('A #remolques abre Inicio, sin la sección retirada', !rq.seccion && rq.inicio && rq.titulo.startsWith('ConnectingCuba') && rq.arriba, JSON.stringify(rq));
+
+// ===== B. Respaldo (en Grupo) =====
 for (const w of WIDTHS) {
-  await load('inicio', w);
-  const r = await X(`showRemolques(); await new Promise(r => setTimeout(r, 100)); const lazyAttrs = $$('.trailer-card img').every(i => i.getAttribute('width') && i.getAttribute('height') && i.getAttribute('loading') === 'lazy' && i.getAttribute('decoding') === 'async'); await Promise.all($$('#remolques img').map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); }));
-    const cards = $$('.trailer-card'); const imgs = $$('.trailer-card img');
-    const cols = getComputedStyle(q('.trailer-grid')).gridTemplateColumns.split(' ').length;
-    const rows = [...new Set(cards.map(c => Math.round(c.getBoundingClientRect().top)))];
-    const rowH = rows.map(t => [...new Set(cards.filter(c => Math.round(c.getBoundingClientRect().top) === t).map(c => Math.round(c.getBoundingClientRect().height)))].length);
-    return { cols, rows: rows.length, sameHeightPerRow: rowH.every(n => n === 1), ratios: imgs.map(i => +(i.getBoundingClientRect().width / i.getBoundingClientRect().height).toFixed(2)), fit: imgs.every(i => getComputedStyle(i).objectFit === 'cover'), attrs: lazyAttrs, titles: $$('.trailer-card h3').map(h => h.textContent).join('|'), ov: noOverflow() };`);
-  const expCols = w >= 900 ? 4 : w >= 640 ? 2 : 1;
-  check(`${w < 768 ? 'B' : 'A'} Remolques ${w}px`, r.cols === expCols && r.sameHeightPerRow && r.ratios.every(x => Math.abs(x - 1.6) < 0.02) && r.fit && r.attrs && r.ov.ok && r.titles === 'Low Bed Trailer|Flatbed Trailer|Fuel Tanker Trailer|Cargo Trailer', `${r.cols} col, ${r.rows} filas, proporción ${r.ratios[0]}`);
-  // Respaldo (en Grupo)
   await load('grupo', w);
   const t = await X(`return { cols: getComputedStyle(q('.trust .wrap')).gridTemplateColumns.split(' ').length, svgHidden: $$('.trust svg').every(s => s.getAttribute('aria-hidden') === 'true'), ov: noOverflow() }`);
   check(`Respaldo (3 bloques) ${w}px`, t.cols === (w >= 800 ? 3 : 1) && t.svgHidden && t.ov.ok, `${t.cols} col`);
@@ -210,13 +204,13 @@ check('X WhatsApp oculto con el menú móvil abierto', !xm);
 // ===== Y. Overflow en todas las resoluciones =====
 for (const w of WIDTHS) {
   const probs = [];
-  for (const [hash, setup] of [['galeria', `q('#gal-more').click(); q('#gal-more').click();`], ['galeria', `q('.gal-tab[data-gal=entregas]').click();`], ['galeria', `q('.gal-tab[data-gal=proceso]').click();`], ['preguntas-frecuentes', `$$('#preguntas-frecuentes details').forEach(d => d.open = true);`], ['contacto', ''], ['grupo', ''], ['inicio', `showRemolques();`]]) {
+  for (const [hash, setup] of [['galeria', `q('#gal-more').click(); q('#gal-more').click();`], ['galeria', `q('.gal-tab[data-gal=entregas]').click();`], ['galeria', `q('.gal-tab[data-gal=proceso]').click();`], ['preguntas-frecuentes', `$$('#preguntas-frecuentes details').forEach(d => d.open = true);`], ['contacto', ''], ['grupo', ''], ['inicio', '']]) {
     await load(hash, w);
-    const r = await X(`${setup} await new Promise(r => setTimeout(r, 150)); const o = noOverflow(); const cw = document.documentElement.clientWidth; const outside = $$('.cuba-support-item, .contact-row a, footer a, .gal-tab, #gal-more, .trailer-card, .faq-closing .btn').filter(e => e.offsetParent && (e.getBoundingClientRect().right > cw + .5 || e.getBoundingClientRect().left < -.5)).map(e => e.className || e.tagName); return { o, outside }`);
+    const r = await X(`${setup} await new Promise(r => setTimeout(r, 150)); const o = noOverflow(); const cw = document.documentElement.clientWidth; const outside = $$('.cuba-support-item, .contact-row a, footer a, .gal-tab, #gal-more, .faq-closing .btn').filter(e => e.offsetParent && (e.getBoundingClientRect().right > cw + .5 || e.getBoundingClientRect().left < -.5)).map(e => e.className || e.tagName); return { o, outside }`);
     if (!r.o.ok) probs.push(`${hash}: overflow ${r.o.sw}/${r.o.cw}`);
     if (r.outside.length) probs.push(`${hash}: fuera del contenedor ${r.outside.join(',')}`);
   }
-  check(`Y sin overflow ${w}px (galería x3, FAQ abierto, contacto, grupo, remolques)`, probs.length === 0, probs.join('; '));
+  check(`Y sin overflow ${w}px (galería x3, FAQ abierto, contacto, grupo, inicio)`, probs.length === 0, probs.join('; '));
 }
 check('Z sin errores JavaScript', jsErrors.length === 0, jsErrors.join(' | '));
 check('Sin recursos 404', netBad.length === 0, netBad.slice(0, 5).join(' | '));

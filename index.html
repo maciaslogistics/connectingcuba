@@ -586,18 +586,6 @@
   @media (max-width:639px){ #utv-prev, #utv-next{display:none} }
   @media (min-width:1000px){ .utv-grid{--gap:18px} .utv-card{flex-basis:calc((100% - 2 * var(--gap)) / 3)} }
 
-  /* ============ TRAILERS ============ */
-  .trailer-grid{display:grid; gap:18px; grid-template-columns:1fr}
-  @media (min-width:640px){ .trailer-grid{grid-template-columns:repeat(2,1fr)} }
-  @media (min-width:900px){ .trailer-grid{grid-template-columns:repeat(4,1fr)} }
-  .trailer-card{display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-radius:4px; overflow:hidden; box-shadow:var(--shadow); transition:transform .18s ease, box-shadow .18s ease}
-  .trailer-card:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(12,34,51,.1)}
-  .trailer-card img{width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; transition:transform .3s ease}
-  .trailer-card:hover img{transform:scale(1.04)}
-  .trailer-card .body{padding:18px}
-  .trailer-card h3{font-size:1.1rem; text-transform:none; letter-spacing:0; font-family:'IBM Plex Sans'; font-weight:700; color:var(--ink)}
-  .trailer-card p{font-size:.85rem; margin-top:6px}
-
   /* ============ TRUST STRIP ============ */
   .trust{background:var(--navy); color:#fff}
   .trust .wrap{display:grid; gap:28px; grid-template-columns:1fr}
@@ -1765,35 +1753,6 @@
         <p class="sent mono" role="status" hidden style="color:var(--teal-strong); font-size:.82rem; margin-top:12px">✓ Recibido — te contactaremos en breve con los siguientes pasos.</p>
         <p class="err mono" role="alert" hidden style="color:var(--error); font-size:.82rem; margin-top:12px">No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.</p>
       </form>
-    </div>
-  </div>
-</section>
-
-<!-- ============ REMOLQUES ============ -->
-<section id="remolques" data-page="remolques">
-  <div class="wrap">
-    <div class="head reveal">
-      <span class="eyebrow">Macias Logistics · Equipo nuevo</span>
-      <h2>Remolques y plataformas nuevas</h2>
-      <p>Macias Logistics es la única compañía con autorización oficial para la importación de vehículos comerciales en el territorio cubano. Fabricados en alianza con Howo Sinotruck (China).</p>
-    </div>
-    <div class="trailer-grid">
-      <div class="trailer-card reveal">
-        <img src="img/trailer-lowbed.jpg" width="480" height="240" loading="lazy" decoding="async" alt="Low Bed Trailer">
-        <div class="body"><h3>Low Bed Trailer</h3><p>Plataforma baja diseñada para el transporte de maquinaria pesada y cargas especiales.</p></div>
-      </div>
-      <div class="trailer-card reveal">
-        <img src="img/trailer-flatbed.jpg" width="340" height="340" loading="lazy" decoding="async" alt="Flatbed Trailer">
-        <div class="body"><h3>Flatbed Trailer</h3><p>Semirremolque de plataforma plana, versátil y adaptable a múltiples tipos de carga.</p></div>
-      </div>
-      <div class="trailer-card reveal">
-        <img src="img/trailer-tanker.jpg" width="340" height="340" loading="lazy" decoding="async" alt="Fuel Tanker Trailer">
-        <div class="body"><h3>Fuel Tanker Trailer</h3><p>Cisternas para el transporte seguro de combustibles.</p></div>
-      </div>
-      <div class="trailer-card reveal">
-        <img src="img/trailer-cargo.jpg" width="480" height="480" loading="lazy" decoding="async" alt="Cargo Trailer">
-        <div class="body"><h3>Cargo Trailer</h3><p>Remolques cerrados para transporte seguro de mercancías.</p></div>
-      </div>
     </div>
   </div>
 </section>
@@ -3024,7 +2983,7 @@
 
   // ===== Router de páginas =====
   const PAGES = window.CC_PAGES; // definido en el <head>, junto a la vista inicial
-  const PAGE_TITLES = {inicio:'ConnectingCuba · Conectamos Estados Unidos con Cuba', grupo:'El grupo', proceso:'Cómo funciona', vehiculos:'Vehículos autorizados', calculadora:'Configura tu envío', remolques:'Remolques y plataformas', galeria:'Galería', 'preguntas-frecuentes':'Preguntas frecuentes', contacto:'Contacto'};
+  const PAGE_TITLES = {inicio:'ConnectingCuba · Conectamos Estados Unidos con Cuba', grupo:'El grupo', proceso:'Cómo funciona', vehiculos:'Vehículos autorizados', calculadora:'Configura tu envío', galeria:'Galería', 'preguntas-frecuentes':'Preguntas frecuentes', contacto:'Contacto'};
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let currentPage = null;
