@@ -1,5 +1,6 @@
 // Opiniones de clientes: se guardan y se publican solas.
-// El resto de la web son archivos estáticos; este código solo atiende /api/*.
+// Videos por partes, para que el iPhone los reproduzca y se puedan adelantar.
+// El resto de la web son archivos estáticos; este código solo atiende /api/* y /video/*.
 import { DurableObject } from 'cloudflare:workers';
 
 // Respuesta de la empresa a una opinión, por su número ("n" en /api/opiniones). Ejemplo: { 3: 'Sentimos lo ocurrido…' }
@@ -94,9 +95,85 @@ async function paginaQuitar(request, url, db) {
   });
 }
 
+// Cloudflare entrega los archivos estáticos siempre enteros (200), aunque se pida un trozo (cabecera Range).
+// Safari exige el trozo (206) para reproducir un video, y todos los navegadores para adelantarlo.
+async function video(request, env, ctx) {
+  const pedir = () => {
+    const entero = new Request(request);
+    entero.headers.delete('Range');
+    return env.ASSETS.fetch(entero);
+  };
+  const res = await pedir();
+  if (res.status !== 200) return res;
+  const headers = new Headers(res.headers);
+  headers.set('Accept-Ranges', 'bytes');
+  // «a-b», «a-» (hasta el final) o «-n» (los últimos n)
+  const [, a, b] = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') || '') || [];
+  const version = request.headers.get('If-Range');
+  if (request.method !== 'GET' || !(a || b) || (a && b && +b < +a) || (version && version !== headers.get('ETag')))
+    return new Response(res.body, { headers });
+  const total = await tamano(headers.get('ETag'), pedir);
+  const ini = a ? +a : Math.max(total - b, 0);
+  const fin = a && b ? Math.min(+b, total - 1) : total - 1;
+  if (ini >= total) {
+    ctx.waitUntil(res.body.cancel());
+    headers.set('Content-Range', `bytes */${total}`);
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set('Content-Range', `bytes ${ini}-${fin}/${total}`);
+  const { readable, writable } = new FixedLengthStream(fin - ini + 1); // pone también el Content-Length
+  ctx.waitUntil(recortar(res.body, writable, ini, fin, total).catch(() => {})); // falla si el visitante corta: al adelantar o al salir
+  return new Response(readable, { status: 206, headers });
+}
+
+// El archivo llega sin Content-Length: se lee una vez para saber cuánto mide y se recuerda mientras no cambie (ETag)
+const tamanos = new Map();
+const BLOQUE = 262144; // se lee de 256 KB en 256 KB
+async function tamano(etag, pedir) {
+  if (tamanos.has(etag)) return tamanos.get(etag);
+  const lector = (await pedir()).body.getReader({ mode: 'byob' });
+  let total = 0, memoria = new ArrayBuffer(BLOQUE);
+  for (;;) {
+    const { done, value } = await lector.readAtLeast(BLOQUE, new Uint8Array(memoria));
+    if (value) { total += value.byteLength; memoria = value.buffer; }
+    if (done || !value || value.byteLength < BLOQUE) break;
+  }
+  if (etag) tamanos.set(etag, total);
+  return total;
+}
+
+async function recortar(origen, destino, ini, fin, total) {
+  const lector = origen.getReader({ mode: 'byob' });
+  const leer = async (n) => {
+    const max = Math.min(n, BLOQUE);
+    const { value } = await lector.readAtLeast(max, new Uint8Array(max));
+    if (!value || value.byteLength < max) throw new Error('El archivo terminó antes de lo previsto');
+    return value;
+  };
+  try {
+    for (let faltan = ini; faltan > 0;) faltan -= (await leer(faltan)).byteLength;
+    if (fin === total - 1) {
+      lector.releaseLock();
+      return await origen.pipeTo(destino);
+    }
+    const escritor = destino.getWriter();
+    for (let faltan = fin - ini + 1; faltan > 0;) {
+      const parte = await leer(faltan);
+      faltan -= parte.byteLength;
+      await escritor.write(parte);
+    }
+    await escritor.close();
+    await lector.cancel();
+  } catch (error) {
+    await Promise.allSettled([destino.locked || destino.abort(error), origen.locked && lector.cancel(error)]);
+    throw error;
+  }
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/video/')) return video(request, env, ctx);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     const db = env.OPINIONES.get(env.OPINIONES.idFromName('web'));
     const lee = request.method === 'GET' || request.method === 'HEAD';

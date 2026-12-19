@@ -2883,6 +2883,9 @@
       setPageInert(true);
       lightbox.hidden = false;
       lightboxClose.focus();
+      // la foto abierta es un paso del historial: el botón «atrás» del móvil la cierra en vez de cambiar de página.
+      // «manual»: al volver, el navegador no sube al principio de la galería (su enlace #galeria)
+      try { history.scrollRestoration = 'manual'; history.pushState({...history.state, visor: true}, ''); history.scrollRestoration = 'auto'; } catch(e){}
     }
     function closeLightbox(){
       if (lightbox.hidden) return;
@@ -2890,21 +2893,45 @@
       document.body.classList.remove('lb-open');
       document.body.style.paddingRight = '';
       setPageInert(false);
-      if (lbOpener && lbOpener.isConnected) lbOpener.focus();
+      if (lbOpener && lbOpener.isConnected) lbOpener.focus({preventScroll: true});
     }
+    // cerrar desde el propio visor: deshace también su paso en el historial
+    function exitLightbox(){
+      closeLightbox();
+      if (history.state && history.state.visor) history.back();
+    }
+    window.addEventListener('popstate', () => { closeLightbox(); setTimeout(() => { history.scrollRestoration = 'auto'; }); });
     function stepLightbox(delta){
       const len = SETS[activeSet].length;
       lbIndex = (lbIndex + delta + len) % len;
       updateLightbox();
     }
 
-    lightboxClose.addEventListener('click', closeLightbox);
+    lightboxClose.addEventListener('click', exitLightbox);
     document.getElementById('lightbox-prev').addEventListener('click', () => stepLightbox(-1));
     document.getElementById('lightbox-next').addEventListener('click', () => stepLightbox(1));
-    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) exitLightbox(); });
+    // Deslizar con un dedo pasa de foto. Con la foto ampliada con dos dedos no actúa: ahí el dedo la mueve
+    let swipe = null;
+    lightbox.addEventListener('touchstart', (e) => {
+      const zoomed = window.visualViewport && window.visualViewport.scale > 1.01;
+      swipe = e.touches.length === 1 && !zoomed ? {x: e.touches[0].clientX, y: e.touches[0].clientY} : null;
+    }, {passive: true});
+    lightbox.addEventListener('touchmove', (e) => {
+      if (!swipe) return;
+      const dx = Math.abs(e.touches[0].clientX - swipe.x), dy = Math.abs(e.touches[0].clientY - swipe.y);
+      if (dx > 10 && dx > dy && e.cancelable) e.preventDefault(); // que el navegador no lo tome como «atrás»
+    }, {passive: false});
+    lightbox.addEventListener('touchend', (e) => {
+      if (!swipe) return;
+      const dx = e.changedTouches[0].clientX - swipe.x, dy = e.changedTouches[0].clientY - swipe.y;
+      swipe = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) stepLightbox(dx < 0 ? 1 : -1);
+    });
+    lightbox.addEventListener('touchcancel', () => { swipe = null; });
     document.addEventListener('keydown', (e) => {
       if (lightbox.hidden) return;
-      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'Escape') exitLightbox();
       if (e.key === 'ArrowLeft') stepLightbox(-1);
       if (e.key === 'ArrowRight') stepLightbox(1);
       // TAB circula solo entre los controles del visor
@@ -2993,6 +3020,7 @@
     if (page === 'inicio') activateHero(currentPage === null ? 'high' : 'auto');
     currentPage = page;
     document.querySelectorAll('[data-page]').forEach(el => { el.hidden = el.dataset.page !== page; });
+    document.querySelectorAll('video').forEach(v => v.pause()); // un video no sigue sonando en una página que ya no se ve
     document.documentElement.removeAttribute('data-view');
     document.querySelectorAll('nav.primary a').forEach(a => {
       const isActive = a.getAttribute('href') === '#' + page;
