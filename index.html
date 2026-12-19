@@ -3607,7 +3607,8 @@
     a.addEventListener('click', () => {
       elegirVehiculo(r);
       // en una columna (móvil), al paso 2; en dos, a la altura del resumen, para ver a la vez el año y el total
-      a.hash = matchMedia('(max-width:900px)').matches ? 'block-model' : 'cfg-summary';
+      // (con href y no con hash, que lo volvería una dirección completa y dejaría de contar como enlace interno)
+      a.href = matchMedia('(max-width:900px)').matches ? '#block-model' : '#cfg-summary';
     });
     r.tr.cells[1].append(a);
     r.tr.addEventListener('click', e => {
@@ -3625,7 +3626,7 @@
       elegirVehiculo(CATALOG.find(r => r[0] === marca && r[2] === modelo));
       if (ref) { setVersion(ref[0]); updateSummary(); }
       // en una columna (móvil) el resumen queda muy abajo: se llega directo a él
-      e.currentTarget.hash = matchMedia('(max-width:900px)').matches ? 'cfg-summary' : 'calculadora';
+      e.currentTarget.href = matchMedia('(max-width:900px)').matches ? '#cfg-summary' : '#calculadora';
     });
   });
 
