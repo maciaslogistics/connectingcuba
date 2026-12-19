@@ -541,6 +541,8 @@
   .catalog-table thead th{position:sticky; top:0; background:var(--navy); color:#fff; text-align:left; padding:10px 16px; font-family:'IBM Plex Mono'; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; z-index:1}
   .catalog-table tbody td{padding:9px 16px; border-top:1px solid var(--line); vertical-align:top}
   .catalog-table tbody tr:nth-child(even){background:var(--surface-2)}
+  .catalog-table tbody a{text-decoration:none}
+  .catalog-table tbody tr:has(a){cursor:pointer}
   .catalog-table td.t-marca{font-weight:700; white-space:nowrap; color:var(--ink)}
   .catalog-table td.t-tipo{font-family:'IBM Plex Mono'; font-size:.72rem; color:var(--ink-mute); white-space:nowrap}
   .catalog-notas{margin-top:28px}
@@ -3104,7 +3106,8 @@
   function saveScroll(){ try { history.replaceState({...history.state, y: window.scrollY}, ''); } catch(e){} }
   let scrollTimer = 0;
   window.addEventListener('scroll', () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(saveScroll, 200); }, {passive: true});
-  document.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]')) saveScroll(); }, true);
+  // (el guardado pendiente se anula: si venciera entre el clic y el cambio de página, la nueva se abriría a la altura de esta)
+  document.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]')) { clearTimeout(scrollTimer); saveScroll(); } }, true);
   let currentHashChange = false; // en la carga, la posición la recupera el navegador
   routeFromHash();
   currentHashChange = true;
@@ -3586,6 +3589,32 @@
     else if ((PRECIO_REFERENCIA[savedMarca + '|' + savedModelo] || []).some(([v]) => v === savedVersion)) { setVersion(savedVersion); updateSummary(); }
   })();
 
+  // Deja elegidos en el cotizador el tipo, la marca y el modelo de una fila del catálogo
+  function elegirVehiculo([marca, tipo, modelo]){
+    selectTier(Object.keys(TIER_TIPOS).find(k => TIER_TIPOS[k].includes(tipo)));
+    [[cfgMarca, marca], [cfgModelo, modelo]].forEach(([select, value]) => {
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+    });
+  }
+
+  // Lista de Vehículos: tocar una fila abre el cotizador con la marca y el modelo ya elegidos. El enlace va en el modelo, sin
+  // parada de tabulador: serían 492 antes de llegar al pie, y con teclado el cotizador ya permite elegir lo mismo.
+  CATALOG.forEach(r => {
+    const a = Object.assign(document.createElement('a'), { href: '#block-model', tabIndex: -1 });
+    a.setAttribute('aria-label', 'Cotizar ' + r[0] + ' ' + r[2]);
+    a.append(...r.tr.cells[1].childNodes);
+    a.addEventListener('click', () => {
+      elegirVehiculo(r);
+      // en una columna (móvil), al paso 2; en dos, a la altura del resumen, para ver a la vez el año y el total
+      a.hash = matchMedia('(max-width:900px)').matches ? 'block-model' : 'cfg-summary';
+    });
+    r.tr.cells[1].append(a);
+    r.tr.addEventListener('click', e => {
+      if (!a.contains(e.target) && getSelection().type !== 'Range') a.click(); // seleccionar texto para copiarlo no abre nada
+    });
+  });
+
   // Tarjetas de UTV en Vehículos: mismo precio y misma nota que el cotizador; "Cotizar" lo abre con marca, modelo y versión elegidos
   document.getElementById('utv-nota').textContent = REFERENCIA_NOTA + 'Imágenes ilustrativas.';
   document.querySelectorAll('.utv-card[data-ref]').forEach(card => {
@@ -3593,12 +3622,7 @@
     const ref = (PRECIO_REFERENCIA[marca + '|' + modelo] || [])[i];
     if (ref) card.querySelector('.utv-precio').replaceChildren('Desde ', Object.assign(document.createElement('b'), { textContent: fmtUSD(ref[1]) }));
     card.querySelector('.btn').addEventListener('click', e => {
-      const { [1]: tipo } = CATALOG.find(r => r[0] === marca && r[2] === modelo);
-      selectTier(Object.keys(TIER_TIPOS).find(k => TIER_TIPOS[k].includes(tipo)));
-      [[cfgMarca, marca], [cfgModelo, modelo]].forEach(([select, value]) => {
-        select.value = value;
-        select.dispatchEvent(new Event('change'));
-      });
+      elegirVehiculo(CATALOG.find(r => r[0] === marca && r[2] === modelo));
       if (ref) { setVersion(ref[0]); updateSummary(); }
       // en una columna (móvil) el resumen queda muy abajo: se llega directo a él
       e.currentTarget.hash = matchMedia('(max-width:900px)').matches ? 'cfg-summary' : 'calculadora';
