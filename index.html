@@ -1131,7 +1131,7 @@
     </div>
 
     <div class="catalog-controls reveal">
-      <input type="search" id="cat-search" class="cat-search" placeholder="Busca por marca o modelo…" aria-label="Buscar vehículo por marca o modelo">
+      <input type="search" id="cat-search" class="cat-search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Busca por marca o modelo…" aria-label="Buscar vehículo por marca o modelo">
       <select id="cat-tipo" class="cat-select" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select>
     </div>
     <div class="brand-pills reveal" id="cat-brands" role="group" aria-label="Filtrar por marca">
@@ -1755,9 +1755,9 @@
         <input type="hidden" name="access_key" value="fb605cfe-6569-4f2f-825c-e3b6fa166d8e">
         <input type="hidden" name="subject" value="Nueva cotización desde ConnectingCuba (Calculadora)">
         <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
-        <div class="field"><label for="cfg-name">Nombre</label><input id="cfg-name" name="name" type="text" placeholder="Tu nombre completo"></div>
-        <div class="field"><label for="cfg-email">Correo electrónico*</label><input id="cfg-email" name="email" type="email" required placeholder="tucorreo@ejemplo.com"></div>
-        <div class="field"><label for="cfg-phone">Teléfono / WhatsApp</label><input id="cfg-phone" name="telefono" type="tel" placeholder="+1 786 000 0000"></div>
+        <div class="field"><label for="cfg-name">Nombre</label><input id="cfg-name" name="name" type="text" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Tu nombre completo"></div>
+        <div class="field"><label for="cfg-email">Correo electrónico*</label><input id="cfg-email" name="email" type="email" autocomplete="email" required placeholder="tucorreo@ejemplo.com"></div>
+        <div class="field"><label for="cfg-phone">Teléfono / WhatsApp</label><input id="cfg-phone" name="telefono" type="tel" autocomplete="tel" placeholder="+1 786 000 0000"></div>
         <button class="btn btn-primary" type="submit"><span>Solicitar mi cotización<span class="solo-promo"> con descuento</span></span></button>
         <p class="sent mono" role="status" hidden style="color:var(--teal-strong); font-size:.82rem; margin-top:12px">✓ Recibido — te contactaremos en breve con los siguientes pasos.</p>
         <p class="err mono" role="alert" hidden style="color:var(--error); font-size:.82rem; margin-top:12px">No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.</p>
@@ -2002,9 +2002,9 @@
         <input type="hidden" name="access_key" value="fb605cfe-6569-4f2f-825c-e3b6fa166d8e">
         <input type="hidden" name="subject" value="Nueva solicitud desde ConnectingCuba (Contacto)">
         <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
-        <div class="field"><label for="f-name">Nombre</label><input id="f-name" name="name" type="text" placeholder="Tu nombre completo"></div>
-        <div class="field"><label for="f-email">Correo electrónico*</label><input id="f-email" name="email" type="email" required placeholder="tucorreo@ejemplo.com"></div>
-        <div class="field"><label for="f-phone">Teléfono / WhatsApp</label><input id="f-phone" name="telefono" type="tel" placeholder="+1 786 000 0000"></div>
+        <div class="field"><label for="f-name">Nombre</label><input id="f-name" name="name" type="text" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Tu nombre completo"></div>
+        <div class="field"><label for="f-email">Correo electrónico*</label><input id="f-email" name="email" type="email" autocomplete="email" required placeholder="tucorreo@ejemplo.com"></div>
+        <div class="field"><label for="f-phone">Teléfono / WhatsApp</label><input id="f-phone" name="telefono" type="tel" autocomplete="tel" placeholder="+1 786 000 0000"></div>
         <div class="field"><label for="f-subject">Asunto</label><input id="f-subject" name="asunto" type="text"></div>
         <div class="field"><label for="f-msg">Mensaje*</label><textarea id="f-msg" name="mensaje" required placeholder="Haznos saber en qué te podemos asistir"></textarea></div>
         <button class="btn btn-primary" type="submit" style="width:100%">Enviar solicitud</button>
