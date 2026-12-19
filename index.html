@@ -655,6 +655,9 @@
   }
   .field textarea{resize:vertical; min-height:110px}
   #f-msg{min-height:150px}
+  /* aviso tras enviar: al bajar hasta él queda bajo la cabecera y por encima de los botones flotantes */
+  .sent, .err{scroll-margin:calc(var(--header-h) + 16px) 0 24px}
+  @media (max-width:1240px){ .sent, .err{scroll-margin-bottom:170px} }
   #contacto-form{background:var(--surface-2); border:1px solid var(--line); border-radius:4px; padding:26px}
   .contact-card{background:var(--surface-2); border:1px solid var(--line); border-radius:4px; padding:26px; display:flex; flex-direction:column; gap:18px}
   .contact-card .btn{margin-top:auto}
@@ -3746,6 +3749,7 @@
       if (sentEl) sentEl.hidden = true;
       if (errEl) errEl.hidden = true;
       if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+      if (matchMedia('(pointer:coarse)').matches) document.activeElement.blur(); // cierra el teclado, que taparía el aviso
       const data = new FormData(form);
       for (const [k, v] of [...data]) if (typeof v === 'string') data.set(k, v.trim());
       if (getExtraFields) {
@@ -3773,6 +3777,8 @@
         clearTimeout(timer);
         busy = false;
         if (btn) { btn.disabled = false; btn.replaceChildren(...btnLabel); }
+        // el aviso sale bajo el botón: si no se ve, se baja lo justo (con el botón ya en su tamaño final)
+        [sentEl, errEl].find(el => el && !el.hidden)?.scrollIntoView({block: 'nearest'});
       }
     });
   }
