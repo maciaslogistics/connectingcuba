@@ -459,7 +459,7 @@
   .cat-select:disabled{opacity:.55; cursor:not-allowed}
   .included-toggle{background:none; border:1px solid var(--line); border-radius:3px; padding:10px 16px; font-family:'IBM Plex Sans'; font-size:.86rem; font-weight:600; color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:8px}
   .included-list{margin:12px 0 0; padding-left:20px; color:var(--ink-mute); font-size:.88rem; line-height:1.8}
-  #cfg-summary, #block-model{scroll-margin-top:calc(var(--header-h) + 16px)}
+  #configurador, #cfg-summary, #block-model{scroll-margin-top:calc(var(--header-h) + 16px)}
   .configurator-summary{background:var(--navy); color:#fff; border-radius:6px; padding:26px; position:sticky; top:90px}
   .summary-vehicle{font-family:'Big Shoulders Display'; font-size:1.4rem; margin-top:8px; text-transform:uppercase; text-wrap:balance}
   .summary-version{display:block; font-size:1.15rem; color:#C9DBE0; margin-top:2px}
@@ -1656,7 +1656,7 @@
       <p style="margin-top:10px; font-size:.88rem">Recibimos solicitudes para vehículos de turismo del año 2017 en adelante y camiones del año 2012 en adelante. Cada operación está sujeta a la revisión del vehículo y su documentación.</p>
     </div>
 
-    <div class="configurator">
+    <div class="configurator" id="configurador">
       <div class="configurator-main">
 
         <fieldset class="config-block reveal">
@@ -3079,6 +3079,7 @@
   }
 
   function routeFromHash(){
+    scrollTurn++;
     setNavOpen(false);
     const id = decodeURIComponent((location.hash || '#inicio').slice(1));
     const target = PAGES.includes(id) ? null : document.getElementById(id);
@@ -3093,14 +3094,28 @@
     } else if (host) {
       target.classList.add('in');
       // en carga directa, espera a las fuentes web: al cambiar de fuente se mueve el contenido
-      document.fonts.ready.then(() => scrollToTarget(target));
+      if (currentHashChange) scrollToTarget(target);
+      else document.fonts.ready.then(() => scrollToTarget(target));
     }
   }
   // posición real del destino: ignora el desplazamiento temporal de la animación de entrada (.reveal)
-  function scrollToTarget(el){
+  function targetTop(el){
     let y = 0;
     for (let n = el; n; n = n.offsetParent) y += n.offsetTop;
-    window.scrollTo({top: y - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)});
+    return y - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+  }
+  // Baja al destino enseguida. Si las fuentes web aún se descargan (conexión lenta), al llegar mueven el contenido y se
+  // ajusta la posición, salvo que el visitante ya haya tocado la pantalla, la rueda o el teclado, o cambiado de página
+  let scrollTurn = 0;
+  ['pointerdown', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, () => { scrollTurn++; }, {passive: true, capture: true}));
+  function scrollToTarget(el){
+    const turn = ++scrollTurn, top = targetTop(el);
+    window.scrollTo({top});
+    document.fonts.ready.then(() => {
+      if (turn !== scrollTurn) return;
+      const now = targetTop(el);
+      if (Math.abs(now - top) >= 1) window.scrollTo({top: now, behavior: Math.abs(window.scrollY - top) < 2 ? 'instant' : 'auto'});
+    });
   }
   // Guarda la posición en la entrada actual del historial al parar el desplazamiento y al pulsar un enlace
   function saveScroll(){ try { history.replaceState({...history.state, y: window.scrollY}, ''); } catch(e){} }
@@ -3606,9 +3621,10 @@
     a.append(...r.tr.cells[1].childNodes);
     a.addEventListener('click', () => {
       elegirVehiculo(r);
-      // en una columna (móvil), al paso 2; en dos, a la altura del resumen, para ver a la vez el año y el total
+      // en una columna (móvil), al paso 2; en dos, al inicio del configurador, para ver a la vez el año y el total
+      // (no al resumen: es "sticky" y su posición medida cambia al desplazarse)
       // (con href y no con hash, que lo volvería una dirección completa y dejaría de contar como enlace interno)
-      a.href = matchMedia('(max-width:900px)').matches ? '#block-model' : '#cfg-summary';
+      a.href = matchMedia('(max-width:900px)').matches ? '#block-model' : '#configurador';
     });
     r.tr.cells[1].append(a);
     r.tr.addEventListener('click', e => {
